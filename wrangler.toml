@@ -10,3 +10,7 @@ database_id = "a8c09716-e74c-4370-a3a8-5af1ca93d4f1"
 [[kv_namespaces]]
 binding = "XUMURINE_KV"
 id = "af5c63ac737246af9c0f0ee19dbdff02"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "xumurine-desk-media"

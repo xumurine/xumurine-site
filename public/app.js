@@ -11,6 +11,12 @@
   const celestialList = document.getElementById("celestialList");
   const updatedAtText = document.getElementById("updatedAtText");
   const recentMoodText = document.getElementById("recentMoodText");
+  const featuredPhotoCard = document.getElementById("featuredPhotoCard");
+  const photoImage = document.getElementById("photoImage");
+  const photoImageLink = document.getElementById("photoImageLink");
+  const photoFullLink = document.getElementById("photoFullLink");
+  const photoCaption = document.getElementById("photoCaption");
+  const photoOutfit = document.getElementById("photoOutfit");
 
   const defaultNotes = [
     "云层再厚，30–100 MHz 的无线电波也能听见流星余迹的回声。",
@@ -168,6 +174,17 @@
       if (Array.isArray(data.notes) && data.notes.length) {
         notes = data.notes;
         showNote(0);
+      }
+      if (Array.isArray(data.photos) && data.photos.length && data.featuredPhoto && data.featuredPhoto.url && featuredPhotoCard) {
+        const photo = data.featuredPhoto;
+        photoImage.src = photo.url;
+        photoImage.alt = photo.caption || "窗台随拍";
+        photoImageLink.href = photo.url;
+        photoFullLink.href = photo.url;
+        photoCaption.textContent = photo.caption || "窗台边的小小留影";
+        photoOutfit.textContent = photo.outfit || "";
+        photoOutfit.hidden = !photo.outfit;
+        featuredPhotoCard.hidden = false;
       }
       if (Array.isArray(data.celestial) && data.celestial.length && celestialList) {
         celestialList.innerHTML = "";

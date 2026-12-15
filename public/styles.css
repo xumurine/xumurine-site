@@ -591,3 +591,90 @@ html[data-theme="paper"] .note-box {
     grid-template-columns: 1fr;
   }
 }
+
+.photo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 22px;
+}
+
+.photo-card[hidden] {
+  display: none;
+}
+
+.photo-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.photo-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.photo-outfit {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.photo-caption {
+  margin: 12px 0 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.photo-full-link {
+  color: var(--text-main);
+  font-size: 12px;
+  text-decoration-color: var(--lavender);
+  text-underline-offset: 3px;
+}
+
+.photo-image-link {
+  display: block;
+  flex: 0 1 38%;
+  max-width: 300px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+}
+
+.photo-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.photo-image-link:hover .photo-image {
+  transform: scale(1.035);
+}
+
+@media (max-width: 560px) {
+  .photo-card {
+    align-items: stretch;
+    flex-direction: column-reverse;
+    gap: 16px;
+  }
+
+  .photo-image-link {
+    flex-basis: auto;
+    max-width: none;
+  }
+}

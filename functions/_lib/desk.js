@@ -65,15 +65,27 @@ export function nowIso() {
 }
 
 export async function buildSnapshot(env) {
-  const [profileResult, notesResult, celestialResult, moodsResult] = await Promise.all([
+  const [profileResult, notesResult, celestialResult, moodsResult, photosResult] = await Promise.all([
     env.DB.prepare("SELECT name, handle, tagline, mood, avatar, github, updated_at FROM profile_state WHERE id = 1").first(),
     env.DB.prepare("SELECT id, content, pinned, created_at FROM notes WHERE active = 1 ORDER BY pinned DESC, id ASC").all(),
     env.DB.prepare("SELECT id, title, at, note FROM celestial_events WHERE active = 1 ORDER BY sort_order ASC, at ASC").all(),
     env.DB.prepare("SELECT id, mood, created_at FROM mood_logs ORDER BY id DESC LIMIT 8").all(),
+    env.DB.prepare("SELECT id, r2_key, url, caption, outfit, content_type, size_bytes, featured, created_at FROM photos WHERE active = 1 ORDER BY featured DESC, id DESC LIMIT 12").all().catch(() => ({ results: [] })),
   ]);
 
   if (!profileResult) throw new Error("Public profile is not initialized");
   const noteItems = notesResult.results || [];
+  const photos = (photosResult.results || []).map((item) => ({
+    id: item.id,
+    key: item.r2_key,
+    url: item.url,
+    caption: item.caption,
+    outfit: item.outfit,
+    contentType: item.content_type,
+    sizeBytes: item.size_bytes,
+    featured: Boolean(item.featured),
+    createdAt: item.created_at,
+  }));
   const snapshot = {
     name: profileResult.name,
     handle: profileResult.handle,
@@ -83,6 +95,8 @@ export async function buildSnapshot(env) {
     github: profileResult.github,
     updatedAt: profileResult.updated_at,
     palette: PALETTE,
+    photos,
+    featuredPhoto: photos[0] || null,
     notes: noteItems.map((item) => item.content),
     celestial: celestialResult.results || [],
     noteItems: noteItems.map((item) => ({

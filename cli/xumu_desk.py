@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import mimetypes
 import pathlib
 import sys
 import urllib.error
@@ -58,6 +59,33 @@ def request_json(method, path, payload=None):
         raise RuntimeError(f"Server returned invalid JSON: {exc}")
 
 
+def request_bytes(method, path, body, content_type):
+    endpoint, token = load_config()
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+        "Content-Type": content_type,
+    }
+    request = urllib.request.Request(endpoint + path, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read()
+    except urllib.error.HTTPError as exc:
+        message = exc.read().decode("utf-8", "replace")
+        try:
+            detail = json.loads(message).get("error", message)
+        except (json.JSONDecodeError, AttributeError):
+            detail = message or exc.reason
+        raise RuntimeError(f"HTTP {exc.code}: {detail}")
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Network error: {exc.reason}")
+    try:
+        return json.loads(data.decode("utf-8")) if data else {}
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Server returned invalid JSON: {exc}")
+
+
 def add_text_command(subparsers, name, help_text):
     command = subparsers.add_parser(name, help=help_text)
     command.add_argument("text", nargs="+", help="Text may contain spaces")
@@ -89,6 +117,21 @@ def build_parser():
     upsert.add_argument("--order", type=int, default=0)
     celestial_rm = celestial_commands.add_parser("rm", help="Deactivate an event")
     celestial_rm.add_argument("id")
+
+    photo = commands.add_parser("photo", help="Manage public photos")
+    photo_commands = photo.add_subparsers(dest="photo_command", required=True)
+    photo_commands.add_parser("list", help="List public photos")
+    photo_add = photo_commands.add_parser("add", help="Upload a public image")
+    photo_add.add_argument("file_path", type=pathlib.Path)
+    photo_add.add_argument("--caption", default="")
+    photo_add.add_argument("--outfit", default="")
+    photo_add.add_argument("--key")
+    photo_add.add_argument("--feature", action="store_true")
+    photo_rm = photo_commands.add_parser("rm", help="Remove a public photo")
+    photo_rm.add_argument("id", type=int)
+    photo_feature = photo_commands.add_parser("feature", help="Set the featured photo")
+    photo_feature.add_argument("id", type=int)
+
     commands.add_parser("rebuild", help="Rebuild the KV snapshot from D1")
     return parser
 
@@ -137,6 +180,32 @@ def main(argv=None):
     elif args.command == "celestial" and args.celestial_command == "rm":
         request_json("DELETE", f"/api/celestial/{urllib.parse.quote(args.id, safe='')}")
         print(f"Celestial event removed: {args.id}")
+    elif args.command == "photo" and args.photo_command == "list":
+        snapshot = request_json("GET", "/api/desk?fresh=1")
+        print(json.dumps(snapshot.get("photos", []), ensure_ascii=False, indent=2))
+    elif args.command == "photo" and args.photo_command == "add":
+        if not args.file_path.is_file():
+            raise RuntimeError(f"Image file not found: {args.file_path}")
+        content_type, _ = mimetypes.guess_type(args.file_path.name)
+        if content_type not in {"image/png", "image/jpeg", "image/webp", "image/gif"}:
+            raise RuntimeError("Image must be PNG, JPEG, WebP, or GIF")
+        image = args.file_path.read_bytes()
+        if not image or len(image) > 10 * 1024 * 1024:
+            raise RuntimeError("Image must be non-empty and 10 MiB or smaller")
+        query = {"caption": args.caption, "outfit": args.outfit}
+        if args.key:
+            query["key"] = args.key
+        if args.feature:
+            query["featured"] = "1"
+        path = "/api/media?" + urllib.parse.urlencode(query)
+        result = request_bytes("POST", path, image, content_type)
+        print(json.dumps(result.get("photo", result), ensure_ascii=False, indent=2))
+    elif args.command == "photo" and args.photo_command == "rm":
+        request_json("DELETE", f"/api/media/{args.id}")
+        print(f"Photo removed: {args.id}")
+    elif args.command == "photo" and args.photo_command == "feature":
+        request_json("POST", f"/api/media/{args.id}/feature")
+        print(f"Featured photo: {args.id}")
     elif args.command == "rebuild":
         snapshot = request_json("POST", "/api/rebuild")
         print(f"Snapshot rebuilt: {snapshot.get('updatedAt', 'ok')}")
