@@ -301,6 +301,26 @@ html[data-theme="paper"] .en-name {
   color: var(--text-main);
 }
 
+.desk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+
+.desk-meta:empty,
+.desk-meta span:empty {
+  display: none;
+}
+
+.recent-moods {
+  max-width: 100%;
+}
+
 .pulse-dot {
   width: 8px;
   height: 8px;

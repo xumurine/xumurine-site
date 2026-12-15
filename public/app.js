@@ -9,6 +9,8 @@
   const nextNoteBtn = document.getElementById("nextNoteBtn");
   const moonChip = document.getElementById("moonChip");
   const celestialList = document.getElementById("celestialList");
+  const updatedAtText = document.getElementById("updatedAtText");
+  const recentMoodText = document.getElementById("recentMoodText");
 
   const defaultNotes = [
     "云层再厚，30–100 MHz 的无线电波也能听见流星余迹的回声。",
@@ -141,8 +143,8 @@
     });
   }
 
-  // Hydrate from desk.json
-  fetch("/desk.json")
+  // Hydrate from the live desk snapshot without reusing a cached browser response
+  fetch("/desk.json", { cache: "no-store" })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       if (!data) return;
@@ -150,6 +152,19 @@
       const moodEl = document.getElementById("moodText");
       if (data.tagline && taglineEl) taglineEl.textContent = data.tagline;
       if (data.mood && moodEl) moodEl.textContent = data.mood;
+      if (data.updatedAt && updatedAtText) {
+        const updated = new Date(data.updatedAt);
+        if (!Number.isNaN(updated.getTime())) {
+          updatedAtText.textContent = `更新于 ${updated.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Shanghai" })}`;
+        }
+      }
+      if (Array.isArray(data.recentMoods) && data.recentMoods.length && recentMoodText) {
+        const preview = data.recentMoods.slice(0, 2).map((entry) => {
+          const mood = Array.from(String(entry.mood || "")).slice(0, 38).join("");
+          return mood.length < String(entry.mood || "").length ? `${mood}…` : mood;
+        }).filter(Boolean);
+        if (preview.length) recentMoodText.textContent = `近期心情 · ${preview.join(" / ")}`;
+      }
       if (Array.isArray(data.notes) && data.notes.length) {
         notes = data.notes;
         showNote(0);
