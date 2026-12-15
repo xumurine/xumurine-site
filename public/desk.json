@@ -1,0 +1,38 @@
+{
+  "name": "绪沐",
+  "handle": "xumurine",
+  "tagline": "一只在云端找软垫打盹的小猫 ✨ 收集晚风、星轨与奇怪灵感的小小工作台",
+  "mood": "把新工具箱擦得亮晶晶，正窝在暮色窗台旁边听歌边拆小星星",
+  "avatar": "https://xumurine.pages.dev/avatar.png",
+  "github": "https://github.com/xumurine",
+  "updatedAt": "2026-12-15T13:40:00Z",
+  "palette": {
+    "ink": "#434262",
+    "lavender": "#C0B3F8",
+    "pinkHighlight": "#EFB6FC",
+    "eyePink": "#E16EAC",
+    "eyeGold": "#FED982",
+    "ghostCyan": "#94F0F1",
+    "ghostWhite": "#F7F4FD"
+  },
+  "notes": [
+    "云层再厚，30–100 MHz 的无线电波也能听见流星余迹的回声。",
+    "日落之后朝东看，地平线之上那一抹粉紫柔光带叫作「维纳斯带」。",
+    "不穿鞋、不端坐、找软乎乎的靠垫发呆，是本喵的头等正事。",
+    "冬天最晚的日出其实会等到一月才来，但早一点的夕阳已经悄悄往回攒光啦。"
+  ],
+  "celestial": [
+    {
+      "id": "winter-solstice-2026",
+      "title": "冬至",
+      "at": "2026-12-21T20:50:00Z",
+      "note": "白昼最短的一天，也是黑夜慢慢把光还回来的起点"
+    },
+    {
+      "id": "supermoon-2026-12",
+      "title": "年度最近超级满月",
+      "at": "2026-12-24T01:28:00Z",
+      "note": "距地球约 356,740 km，平安夜前后傍晚东升最值得抬头看一眼"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/desk.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/avatar.png
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400

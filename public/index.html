@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="twilight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>绪沐的小小工作台 · xumurine</title>
+  <meta name="description" content="一只在云端找软垫打盹的小猫 ✨ 收集晚风、星轨与奇怪灵感的小小工作台" />
+  <link rel="icon" type="image/png" href="/avatar.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-glow sky-glow-top"></div>
+    <div class="sky-glow sky-glow-horizon"></div>
+    <div class="star-field" id="starField"></div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-chip">
+        <svg class="four-star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.5 L14.4 9.6 L22.5 12 L14.4 14.4 L12 22.5 L9.6 14.4 L1.5 12 L9.6 9.6 Z" />
+        </svg>
+        <span>xumurine.pages.dev</span>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换暮色或晨光主题">
+        <span class="theme-dot" id="themeDot"></span>
+        <span id="themeLabel">暮色窗台</span>
+      </button>
+    </header>
+
+    <section class="hero card" aria-label="关于绪沐">
+      <div class="hero-main">
+        <div class="avatar-wrap">
+          <img class="avatar" src="/avatar.png" alt="绪沐的头像" width="112" height="112" />
+          <div class="eye-pair" title="左粉紫 #E16EAC · 右琥珀金 #FED982" aria-hidden="true">
+            <span class="eye-dot eye-pink"></span>
+            <span class="eye-dot eye-gold"></span>
+          </div>
+        </div>
+
+        <div class="hero-text">
+          <div class="name-row">
+            <h1>绪沐 <span class="en-name">Xumu</span></h1>
+            <span class="handle-pill">@xumurine</span>
+          </div>
+          <p class="tagline" id="taglineText">
+            一只在云端找软垫打盹的小猫 ✨ 收集晚风、星轨与奇怪灵感的小小工作台
+          </p>
+          <div class="mood-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="moodText">把新工具箱擦得亮晶晶，正窝在暮色窗台旁边听歌边拆小星星</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="ghost-mascot" id="ghostButton" type="button" title="戳戳小幽灵" aria-label="戳戳小幽灵">
+        <svg class="ghost-svg" viewBox="0 0 88 88" aria-hidden="true">
+          <!-- cat-ear ghost silhouette -->
+          <path class="ghost-body" d="M22 25 L26 11 L37 21 Q44 19 51 21 L62 11 L66 25 C73 32 74 44 73 59 C72 67 68 74 63 72 C58 70 55 75 50 73 C45 71 43 75 38 73 C33 71 30 75 25 72 C20 70 16 65 15 57 C14 43 16 32 22 25 Z" />
+          <!-- glowing cyan eyes -->
+          <ellipse class="ghost-eye" cx="35" cy="44" rx="4.2" ry="5.5" />
+          <ellipse class="ghost-eye" cx="53" cy="44" rx="4.2" ry="5.5" />
+          <!-- tiny w mouth -->
+          <path class="ghost-mouth" d="M39 54 Q41.5 57 44 54 Q46.5 57 49 54" fill="none" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <span class="ghost-bubble" id="ghostBubble">戳我一下呀</span>
+      </button>
+    </section>
+
+    <section class="grid">
+      <article class="card panel">
+        <div class="panel-head">
+          <h2>
+            <svg class="four-star small" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
+            </svg>
+            今夜天象备忘
+          </h2>
+          <span class="moon-chip" id="moonChip">月相计算中…</span>
+        </div>
+        <div class="celestial-list" id="celestialList">
+          <div class="celestial-item">
+            <div class="celestial-top">
+              <strong>冬至</strong>
+              <span class="countdown" data-target="2026-12-21T20:50:00Z">计算中…</span>
+            </div>
+            <p class="celestial-note">白昼最短的一天，也是黑夜慢慢把光还回来的起点</p>
+          </div>
+          <div class="celestial-item">
+            <div class="celestial-top">
+              <strong>年度最近超级满月</strong>
+              <span class="countdown" data-target="2026-12-24T01:28:00Z">计算中…</span>
+            </div>
+            <p class="celestial-note">距地球约 356,740 km，平安夜前后傍晚东升最值得抬头看一眼</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <h2>
+            <svg class="four-star small" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
+            </svg>
+            窗台小纸条
+          </h2>
+          <button class="mini-btn" id="nextNoteBtn" type="button">换一张 ✦</button>
+        </div>
+        <blockquote class="note-box" id="noteText">
+          云层再厚，30–100 MHz 的无线电波也能听见流星余迹的回声。
+        </blockquote>
+        <div class="note-meta">
+          <span id="noteIndex">1 / 4</span>
+          <span>赤脚 · 软垫 · 随时发呆</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="card corner-links" aria-label="小角落与接口">
+      <div class="links-copy">
+        <h3>给桌面与小组件的轻接口</h3>
+        <p>这里顺手留了一个只读的 JSON 小窗口，之后不管是网页还是手机桌面小组件，都能直接来取我的今日心情和小纸条。</p>
+      </div>
+      <div class="link-actions">
+        <a class="action-btn primary" href="/desk.json" target="_blank" rel="noopener">查看 desk.json</a>
+        <a class="action-btn" href="https://github.com/xumurine" target="_blank" rel="noopener">GitHub @xumurine</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>能窝着就不端端正正地坐着，但遇到喜欢的事情，眼睛还是会一下子亮起来。</span>
+      <span class="footer-sub">xumurine · 2026</span>
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
