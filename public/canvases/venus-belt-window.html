@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>维纳斯带与湖边冬夜窗 · Xumu's Twilight Canvas</title>
+<style>
+  :root {
+    --bg: #0b0d17;
+    --panel: rgba(16, 19, 34, 0.72);
+    --border: rgba(204, 189, 238, 0.22);
+    --text: #ece7f6;
+    --muted: #afa5c9;
+    --accent: #e0b8dc;
+    --lavender: #b6a6dc;
+    --gold: #f5c77e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud-top {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    width: fit-content;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    box-shadow: 0 0 8px rgba(224, 184, 220, 0.8);
+  }
+  .subnote {
+    padding: 5px 12px;
+    border-radius: 12px;
+    background: rgba(13, 15, 28, 0.55);
+    border: 1px solid rgba(204, 189, 238, 0.12);
+    backdrop-filter: blur(8px);
+    font-size: 11.5px;
+    color: var(--muted);
+    max-width: 380px;
+    line-height: 1.45;
+  }
+  .hud-bottom {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    z-index: 10;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid rgba(204, 189, 238, 0.28);
+    background: rgba(182, 166, 220, 0.14);
+    color: var(--text);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(224, 184, 220, 0.24); border-color: rgba(224, 184, 220, 0.55); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(182, 166, 220, 0.34), rgba(224, 184, 220, 0.32));
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  input[type="range"] {
+    width: 170px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .metrics {
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .hud-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .hud-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    font-size: 12px;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .hud-link:hover {
+    border-color: var(--accent);
+    background: rgba(182, 166, 220, 0.24);
+  }
+  .hud-restore {
+    position: fixed;
+    top: 16px;
+    right: 18px;
+    z-index: 12;
+    display: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 19, 34, 0.58);
+    border: 1px solid rgba(204, 189, 238, 0.24);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  @media (max-width: 640px) {
+    .hud-top { top: 12px; left: 12px; right: 12px; }
+    .subnote { font-size: 11px; max-width: 100%; }
+    .hud-bottom { bottom: 12px; left: 12px; right: 12px; transform: none; border-radius: 20px; gap: 8px; padding: 10px 12px; }
+    input[type="range"] { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud-top">
+  <div class="hud-links">
+    <a class="hud-link" href="/">← 回到工作台</a>
+    <a class="hud-link" href="/xiaohan/">九九消寒图</a>
+  </div>
+  <div class="badge"><span class="dot"></span><span id="phaseTitle">维纳斯带 · 反曙暮光弧（面向东方湖面）</span></div>
+  <div class="subnote" id="physicsNote">地球弧形影子正在东天升起，上方仍被夕阳斜照的高层大气把粉紫光散射回来；屋外越暗，窗玻璃上屋内的暖灯倒影越清晰。</div>
+</div>
+<button class="hud-restore" id="hudRestoreBtn" type="button">显示面板</button>
+
+<div class="hud-bottom">
+  <button class="btn active" id="playBtn">暂停流逝</button>
+  <div class="slider-wrap">
+    <span>太阳高度</span>
+    <input type="range" id="elevSlider" min="-8.5" max="0.8" step="0.05" value="-2.2" />
+    <span class="metrics" id="elevVal">-2.20°</span>
+  </div>
+  <span class="metrics" id="shadowReadout">地影 2.8° · 维纳斯带 2.8°–12.6°</span>
+  <button class="btn" id="rainBtn">晴暮</button>
+  <button class="btn" id="hudBtn">隐藏面板</button>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  const playBtn = document.getElementById('playBtn');
+  const rainBtn = document.getElementById('rainBtn');
+  const hudBtn = document.getElementById('hudBtn');
+  const hudRestoreBtn = document.getElementById('hudRestoreBtn');
+  const elevSlider = document.getElementById('elevSlider');
+  const elevVal = document.getElementById('elevVal');
+  const shadowReadout = document.getElementById('shadowReadout');
+  const phaseTitle = document.getElementById('phaseTitle');
+  const physicsNote = document.getElementById('physicsNote');
+  const hudTop = document.querySelector('.hud-top');
+
+  let W = 1280, H = 720, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let playing = true;
+  let rainMode = false;
+  let hudHidden = false;
+  let solarElev = -2.2; // degrees
+  let direction = -1;
+  let t = 0;
+
+  // Allow URL params for deterministic snapshot inspection: ?elev=-2.2&rain=1&play=0&hud=0
+  const params = new URLSearchParams(location.search);
+  if (params.has('elev')) solarElev = Math.max(-8.5, Math.min(0.8, parseFloat(params.get('elev'))));
+  if (params.get('rain') === '1') rainMode = true;
+  if (params.get('play') === '0') playing = false;
+  if (params.get('hud') === '0') hudHidden = true;
+
+  elevSlider.value = solarElev.toFixed(2);
+  playBtn.textContent = playing ? '暂停流逝' : '继续流逝';
+  playBtn.classList.toggle('active', playing);
+  rainBtn.textContent = rainMode ? '微雨窗夜' : '晴暮';
+  rainBtn.classList.toggle('active', rainMode);
+  function syncHudVisibility() {
+    hudTop.style.display = hudHidden ? 'none' : 'flex';
+    document.querySelector('.hud-bottom').style.display = hudHidden ? 'none' : 'flex';
+    if (hudRestoreBtn) hudRestoreBtn.style.display = hudHidden ? 'inline-flex' : 'none';
+  }
+  syncHudVisibility();
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Deterministic pseudo-random stars & shore lights & raindrops
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20261216);
+
+  const stars = Array.from({ length: 130 }, () => ({
+    x: rng(),
+    y: rng() * 0.44,
+    r: 0.55 + rng() * 1.35,
+    twinkle: rng() * Math.PI * 2,
+    speed: 0.6 + rng() * 1.4,
+    warm: rng() > 0.72
+  }));
+
+  const shoreLights = Array.from({ length: 34 }, () => ({
+    x: 0.06 + rng() * 0.88,
+    yOff: (rng() - 0.5) * 4,
+    r: 1.0 + rng() * 1.6,
+    hue: rng() > 0.35 ? 36 + rng() * 14 : 265 + rng() * 25,
+    phase: rng() * Math.PI * 2
+  }));
+
+  const glassDrops = Array.from({ length: 58 }, () => ({
+    x: rng(),
+    y: rng() * 0.88,
+    r: 1.3 + rng() * 2.7,
+    vy: 0.012 + rng() * 0.032,
+    wobble: rng() * Math.PI * 2
+  }));
+
+  const fallingRain = Array.from({ length: 90 }, () => ({
+    x: rng(),
+    y: rng() * 0.88,
+    len: 14 + rng() * 24,
+    vy: 0.55 + rng() * 0.45
+  }));
+
+  const steamPuffs = Array.from({ length: 14 }, (_, i) => ({
+    phase: i / 14,
+    drift: (rng() - 0.5) * 14
+  }));
+
+  // Color helpers
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const smoothstep = (e0, e1, x) => {
+    const u = clamp((x - e0) / (e1 - e0));
+    return u * u * (3 - 2 * u);
+  };
+  function lerpColor(c1, c2, u) {
+    u = clamp(u);
+    return [
+      Math.round(lerp(c1[0], c2[0], u)),
+      Math.round(lerp(c1[1], c2[1], u)),
+      Math.round(lerp(c1[2], c2[2], u))
+    ];
+  }
+  function rgb(c, a = 1) {
+    return a >= 1 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+  }
+
+  // Atmospheric twilight model (depression d = max(0, -solarElev))
+  function getOptics(elev) {
+    const d = Math.max(0, -elev);
+    // Earth shadow altitude in degrees above eastern horizon (refraction-adjusted empirical curve)
+    const shadowDeg = elev >= 0 ? 0 : (0.165 * d * d + 0.86 * d);
+    // Belt of Venus lower & upper bounds (deg)
+    const beltLowDeg = shadowDeg;
+    const beltHighDeg = elev >= 0 ? 3.5 : Math.min(22, shadowDeg + 4.0 + 2.4 * Math.min(d, 4.5));
+    // Belt intensity peaks around -1.6 to -3.2 deg, dims if rainy
+    const rise = smoothstep(0.1, 1.5, d);
+    const fade = 1 - smoothstep(3.4, 6.4, d);
+    const rainAtten = rainMode ? 0.34 : 1.0;
+    const beltStrength = clamp((0.28 + 0.72 * rise) * fade * rainAtten);
+
+    // Sky palette progression
+    // Sunset (+1..0) -> Peak Belt (-2.2) -> Late Civil Lavender (-4.5) -> Nautical Night (-8.5)
+    const tEarly = smoothstep(0.8, -1.8, elev);
+    const tMid   = smoothstep(-1.8, -4.6, elev);
+    const tDeep  = smoothstep(-4.6, -8.5, elev);
+
+    const zenith0 = [82, 126, 186];
+    const zenith1 = [44, 68, 126];
+    const zenith2 = [25, 34, 78];
+    const zenith3 = [10, 14, 34];
+
+    let zenith = lerpColor(zenith0, zenith1, tEarly);
+    zenith = lerpColor(zenith, zenith2, tMid);
+    zenith = lerpColor(zenith, zenith3, tDeep);
+
+    const mid0 = [152, 162, 198];
+    const mid1 = [96, 108, 158];
+    const mid2 = [58, 62, 108];
+    const mid3 = [18, 25, 54];
+    let midSky = lerpColor(mid0, mid1, tEarly);
+    midSky = lerpColor(midSky, mid2, tMid);
+    midSky = lerpColor(midSky, mid3, tDeep);
+
+    // Belt of Venus color: peach-rose -> rose-lavender -> faded lavender
+    const beltPeach = [242, 174, 152];
+    const beltRose  = [224, 156, 184];
+    const beltLav   = [172, 150, 212];
+    let beltCol = lerpColor(beltPeach, beltRose, smoothstep(0.5, -2.5, elev));
+    beltCol = lerpColor(beltCol, beltLav, smoothstep(-2.8, -5.2, elev));
+
+    // Earth shadow wedge color: steel blue-slate -> deep twilight slate -> dark indigo
+    const sh1 = [86, 104, 144];
+    const sh2 = [45, 58, 96];
+    const sh3 = [15, 22, 46];
+    let shadowCol = lerpColor(sh1, sh2, smoothstep(-0.5, -4.0, elev));
+    shadowCol = lerpColor(shadowCol, sh3, smoothstep(-4.0, -8.2, elev));
+
+    if (rainMode) {
+      zenith = lerpColor(zenith, [22, 27, 46], 0.45);
+      midSky = lerpColor(midSky, [34, 40, 62], 0.45);
+      shadowCol = lerpColor(shadowCol, [24, 30, 48], 0.4);
+    }
+
+    // Outdoor luminance factor (0 = dark night, 1 = sunset)
+    const outdoorLum = clamp(1 - smoothstep(0.5, -7.0, elev) * 0.92);
+    // Window indoor reflection strengthens as outdoor dims
+    const glassReflect = clamp(0.08 + 0.62 * smoothstep(-1.0, -6.5, elev));
+
+    return {
+      d, shadowDeg, beltLowDeg, beltHighDeg, beltStrength,
+      zenith, midSky, beltCol, shadowCol, outdoorLum, glassReflect
+    };
+  }
+
+  function updateHUD(opt) {
+    elevVal.textContent = `${solarElev >= 0 ? '+' : ''}${solarElev.toFixed(2)}°`;
+    if (solarElev > -0.2) {
+      phaseTitle.textContent = '日落临界 · 桃色余晖贴近东方地平线';
+      shadowReadout.textContent = '地影未分离 · 低空粉橙散射';
+      physicsNote.textContent = '太阳刚擦过西边地平线，东方低空泛起淡淡的桃橙色反曙暮光，地球影子正准备贴着湖面抬起。';
+    } else if (opt.d < 3.6) {
+      phaseTitle.textContent = rainMode ? '微雨暮色 · 被雨幕揉淡的维纳斯带' : '维纳斯带最盛期 · 粉紫光弧浮在地影上方';
+      shadowReadout.textContent = `地影 ${opt.shadowDeg.toFixed(1)}° · 维纳斯带 ${opt.beltLowDeg.toFixed(1)}°–${opt.beltHighDeg.toFixed(1)}°`;
+      physicsNote.textContent = rainMode
+        ? '云雨把低空斜射阳光滤弱了，只留下一层极柔的灰紫水汽与雨丝，窗玻璃开始映出屋内的暖灯。'
+        : '暗蓝灰楔形带是地球投在低层大气上的影子；紧贴其上的粉紫弧带，是高层空气把夕阳红光背向散射回来的「维纳斯带」。';
+    } else if (opt.d < 6.0) {
+      phaseTitle.textContent = '民用暮光尾声 · 粉带褪成冷薰衣草紫';
+      shadowReadout.textContent = `地影 ${opt.shadowDeg.toFixed(1)}° · 薰衣草余带 ${opt.beltLowDeg.toFixed(1)}°–${opt.beltHighDeg.toFixed(1)}°`;
+      physicsNote.textContent = '地影不断升高、太阳光退向稀薄高层，维纳斯带由玫瑰粉转为薰衣草紫（就像发梢的挑染），室内暖灯倒影逐渐亮起。';
+    } else {
+      phaseTitle.textContent = '航海暮光 · 湖夜窗上的暖灯叠影';
+      shadowReadout.textContent = '地影已融进夜空 · 初星浮现';
+      physicsNote.textContent = '屋外彻底沉入深蓝夜色后，窗玻璃仍同时透光与反光，只是室内暖光和屋外暗湖的亮度对比把茶杯与吊灯的倒影托了出来。';
+    }
+  }
+
+  function degToSkyY(deg, horizonY, skyHeight) {
+    // Map 0..32 deg vertical FOV to horizonY..0
+    const frac = clamp(deg / 32, 0, 1);
+    return horizonY - frac * skyHeight;
+  }
+
+  function paintSkyAndHills(targetCtx, opt, horizonY, flip = false) {
+    const skyH = horizonY;
+    // Base sky vertical gradient
+    const g = targetCtx.createLinearGradient(0, 0, 0, horizonY);
+    g.addColorStop(0.0, rgb(opt.zenith));
+    g.addColorStop(0.58, rgb(opt.midSky));
+    g.addColorStop(1.0, rgb(opt.shadowCol));
+    targetCtx.fillStyle = g;
+    targetCtx.fillRect(0, 0, W, horizonY + 2);
+
+    // Belt of Venus antitwilight arch (curved gently across antisolar center, completely seamless edges)
+    if (opt.beltStrength > 0.01) {
+      const centerBeltDeg = (opt.beltLowDeg + opt.beltHighDeg) * 0.52;
+      const bandWidthDeg = Math.max(4.5, (opt.beltHighDeg - opt.beltLowDeg) * 1.25);
+      const yTop = degToSkyY(centerBeltDeg + bandWidthDeg, horizonY, skyH);
+      const yBot = degToSkyY(Math.max(0, centerBeltDeg - bandWidthDeg * 0.8), horizonY, skyH);
+
+      // Draw soft arch with radial gradient centered below horizon-center so there is never a clipped curve seam
+      const archCX = W * 0.5;
+      const archMidY = (yTop + yBot) * 0.5;
+      const archH = Math.max(40, (yBot - yTop) * 0.62);
+      targetCtx.save();
+      targetCtx.translate(archCX, archMidY);
+      targetCtx.scale(W * 0.85, archH);
+      const beltGrad = targetCtx.createRadialGradient(0, 0.15, 0.05, 0, 0.15, 1.0);
+      beltGrad.addColorStop(0.0, rgb(opt.beltCol, 0.82 * opt.beltStrength));
+      beltGrad.addColorStop(0.42, rgb(opt.beltCol, 0.58 * opt.beltStrength));
+      beltGrad.addColorStop(0.76, rgb(opt.beltCol, 0.18 * opt.beltStrength));
+      beltGrad.addColorStop(1.0, rgb(opt.beltCol, 0));
+      targetCtx.fillStyle = beltGrad;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, 1.05, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    }
+
+    // Distinct curved Earth's shadow wedge along eastern horizon
+    if (opt.shadowDeg > 0.2) {
+      const shYCenter = degToSkyY(opt.shadowDeg, horizonY, skyH);
+      const shGrad = targetCtx.createLinearGradient(0, shYCenter - 26, 0, horizonY);
+      shGrad.addColorStop(0.0, rgb(opt.shadowCol, 0));
+      shGrad.addColorStop(0.38, rgb(opt.shadowCol, 0.68));
+      shGrad.addColorStop(1.0, rgb(opt.shadowCol, 0.96));
+
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, horizonY + 2);
+      targetCtx.lineTo(0, shYCenter + 8);
+      targetCtx.quadraticCurveTo(W * 0.5, shYCenter - 24, W, shYCenter + 8);
+      targetCtx.lineTo(W, horizonY + 2);
+      targetCtx.closePath();
+      targetCtx.fillStyle = shGrad;
+      targetCtx.fill();
+      targetCtx.restore();
+    }
+
+    // Faint evening stars emerging above ~12 deg as twilight deepens
+    const starVis = rainMode ? 0 : smoothstep(-3.2, -7.5, solarElev);
+    if (starVis > 0.01) {
+      for (const s of stars) {
+        const sx = s.x * W;
+        const sy = s.y * horizonY;
+        const tw = 0.65 + 0.35 * Math.sin(t * s.speed + s.twinkle);
+        const a = starVis * tw * (1 - s.y * 1.4);
+        if (a <= 0.02) continue;
+        targetCtx.fillStyle = s.warm
+          ? `rgba(255, 229, 198, ${a.toFixed(3)})`
+          : `rgba(220, 232, 255, ${a.toFixed(3)})`;
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, flip ? s.r * 0.85 : s.r, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+    }
+
+    // Soft wispy high clouds catching faint pink/lavender twilight
+    const cloudAlpha = rainMode ? 0.25 : (0.14 * (1 - smoothstep(-4.5, -8.0, solarElev)));
+    if (cloudAlpha > 0.01) {
+      const cloudCol = rainMode ? [52, 58, 82] : lerpColor(opt.beltCol, [180, 168, 210], 0.4);
+      targetCtx.save();
+      for (let i = 0; i < 4; i++) {
+        const cx = ((i * 0.27 + t * 0.004 * (i % 2 ? 1 : 0.7)) % 1.2 - 0.1) * W;
+        const cy = horizonY * (0.28 + i * 0.11);
+        const rw = W * (0.22 + (i % 2) * 0.08);
+        const rh = 14 + i * 4;
+        const cg = targetCtx.createRadialGradient(cx, cy, 4, cx, cy, rw);
+        cg.addColorStop(0, rgb(cloudCol, cloudAlpha));
+        cg.addColorStop(1, rgb(cloudCol, 0));
+        targetCtx.fillStyle = cg;
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    // Layered distant lake mountains (atmospheric haze)
+    const farHillCol = lerpColor(opt.shadowCol, [12, 16, 30], 0.38);
+    const nearHillCol = lerpColor(opt.shadowCol, [8, 10, 20], 0.72);
+
+    drawMountainLayer(targetCtx, horizonY, farHillCol, 0.075 * H, 1.3, 0.0);
+    drawMountainLayer(targetCtx, horizonY, nearHillCol, 0.042 * H, 2.4, 2.1);
+
+    // Distant warm shore lights nestled along water's edge
+    const lightVis = smoothstep(-0.8, -5.0, solarElev);
+    if (lightVis > 0.02) {
+      for (const l of shoreLights) {
+        const lx = l.x * W;
+        const ly = horizonY - 1.2 + l.yOff * 0.25;
+        const pulse = 0.78 + 0.22 * Math.sin(t * 1.6 + l.phase);
+        const alpha = lightVis * pulse * 0.78;
+        const rad = l.r * 2.2;
+        const lg = targetCtx.createRadialGradient(lx, ly, 0, lx, ly, rad);
+        lg.addColorStop(0, `hsla(${l.hue}, 90%, 84%, ${alpha.toFixed(3)})`);
+        lg.addColorStop(0.35, `hsla(${l.hue}, 86%, 72%, ${(alpha * 0.45).toFixed(3)})`);
+        lg.addColorStop(1, `hsla(${l.hue}, 86%, 65%, 0)`);
+        targetCtx.fillStyle = lg;
+        targetCtx.beginPath();
+        targetCtx.arc(lx, ly, rad, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+    }
+  }
+
+  function drawMountainLayer(c, horizonY, col, amp, freq, seed) {
+    c.beginPath();
+    c.moveTo(0, horizonY + 2);
+    const steps = 80;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = u * W;
+      const h = (
+        Math.sin(u * Math.PI * freq + seed) * 0.45 +
+        Math.sin(u * Math.PI * freq * 2.3 + seed * 1.7) * 0.3 +
+        Math.cos(u * Math.PI * freq * 4.7 + seed * 0.5) * 0.15 +
+        0.55
+      ) * amp;
+      c.lineTo(x, horizonY - Math.max(3, h));
+    }
+    c.lineTo(W, horizonY + 2);
+    c.closePath();
+    c.fillStyle = rgb(col);
+    c.fill();
+  }
+
+  // Offscreen buffer for crisp lake reflection
+  const reflectCanvas = document.createElement('canvas');
+  const reflectCtx = reflectCanvas.getContext('2d');
+
+  function drawLake(opt, horizonY, sillY) {
+    const lakeH = sillY - horizonY;
+    if (reflectCanvas.width !== Math.floor(W) || reflectCanvas.height !== Math.floor(horizonY)) {
+      reflectCanvas.width = Math.max(1, Math.floor(W));
+      reflectCanvas.height = Math.max(1, Math.floor(horizonY));
+    }
+    reflectCtx.clearRect(0, 0, reflectCanvas.width, reflectCanvas.height);
+    paintSkyAndHills(reflectCtx, opt, horizonY, true);
+
+    // Base water tint (absorbing green/indigo tones of deep lake water)
+    const deepWater = lerpColor(opt.shadowCol, [8, 14, 28], 0.65);
+    ctx.fillStyle = rgb(deepWater);
+    ctx.fillRect(0, horizonY, W, lakeH + 4);
+
+    // Render horizontally rippled strips from flipped sky reflection (overlap strips so zero scanlines appear)
+    const stripH = 2;
+    const rows = Math.ceil(lakeH / stripH);
+    for (let r = 0; r < rows; r++) {
+      const frac = r / rows; // 0 at horizon, 1 at sill
+      const dy = horizonY + r * stripH;
+      const srcY = Math.max(0, horizonY - 2 - frac * horizonY * 0.86);
+      const waveAmp = (0.9 + frac * 10.0) * (rainMode ? 1.45 : 1.0);
+      const dx = Math.sin(frac * 26 - t * 1.8 + Math.sin(r * 0.18)) * waveAmp
+               + Math.cos(frac * 52 + t * 2.5) * (waveAmp * 0.32);
+
+      ctx.save();
+      ctx.globalAlpha = lerp(0.82, 0.38, frac);
+      ctx.drawImage(
+        reflectCanvas,
+        0, srcY, reflectCanvas.width, stripH + 2,
+        dx - 16, dy, W + 32, stripH + 1.5
+      );
+      ctx.restore();
+    }
+
+    // Subtle water depth darkening & lakeside mist along horizon
+    const mistGrad = ctx.createLinearGradient(0, horizonY - 8, 0, sillY);
+    mistGrad.addColorStop(0.0, rgb(opt.beltCol, 0.10 * opt.beltStrength));
+    mistGrad.addColorStop(0.14, 'rgba(10, 16, 32, 0.08)');
+    mistGrad.addColorStop(1.0, 'rgba(7, 10, 22, 0.45)');
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, horizonY - 8, W, lakeH + 10);
+
+    // Vertical shimmer trails under distant shore lights
+    const lightVis = smoothstep(-0.8, -5.0, solarElev);
+    if (lightVis > 0.03) {
+      ctx.save();
+      for (const l of shoreLights) {
+        const lx = l.x * W;
+        const trailLen = 22 + (l.r * 24);
+        for (let k = 0; k < 7; k++) {
+          const wy = horizonY + 4 + k * (trailLen / 7);
+          if (wy > sillY) break;
+          const wx = lx + Math.sin(t * 2.5 + k * 1.4 + l.phase) * (2 + k * 0.9);
+          const alpha = lightVis * (0.34 - k * 0.04);
+          ctx.fillStyle = `hsla(${l.hue}, 88%, 74%, ${alpha.toFixed(3)})`;
+          ctx.fillRect(wx - (4 - k * 0.35), wy, (8 - k * 0.7), 1.6);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Raindrop ripples on the lake in rain mode
+    if (rainMode) {
+      ctx.save();
+      for (let i = 0; i < 18; i++) {
+        const life = ((t * 0.65 + i * 0.37) % 1);
+        const rx = ((Math.sin(i * 91.7) * 0.5 + 0.5) * 0.9 + 0.05) * W;
+        const ry = horizonY + (0.08 + ((Math.cos(i * 47.3) * 0.5 + 0.5) * 0.85)) * lakeH;
+        const rad = 2 + life * (14 + (ry - horizonY) * 0.08);
+        ctx.strokeStyle = `rgba(195, 208, 238, ${(0.28 * (1 - life)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, rad, rad * 0.3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawWindowGlassAndRain(opt, sillY) {
+    // Rain streaks outside glass
+    if (rainMode) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(206, 218, 245, 0.22)';
+      ctx.lineWidth = 1;
+      for (const r of fallingRain) {
+        const rx = ((r.x + t * 0.04) % 1) * W;
+        const ry = ((r.y + t * r.vy) % 1) * sillY;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 4, ry + r.len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Indoor warm pendant lamp & room reflection on glass (stronger as outside darkens!)
+    const ra = opt.glassReflect;
+    if (ra > 0.02) {
+      ctx.save();
+      // Reflected warm pendant lamp near upper-right pane
+      const lampX = W * 0.74;
+      const lampY = H * 0.27;
+      // Pendant cord reflection
+      ctx.strokeStyle = `rgba(255, 214, 152, ${(ra * 0.14).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lampX, 0);
+      ctx.lineTo(lampX, lampY - 12);
+      ctx.stroke();
+
+      // Pendant shade + soft glow halo
+      const halo = ctx.createRadialGradient(lampX, lampY, 4, lampX, lampY, 175);
+      halo.addColorStop(0.0, `rgba(255, 224, 165, ${(ra * 0.42).toFixed(3)})`);
+      halo.addColorStop(0.28, `rgba(245, 190, 120, ${(ra * 0.18).toFixed(3)})`);
+      halo.addColorStop(1.0, 'rgba(245, 190, 120, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(lampX, lampY, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm lamp cone outline reflection
+      ctx.fillStyle = `rgba(255, 232, 186, ${(ra * 0.32).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(lampX - 10, lampY - 12);
+      ctx.lineTo(lampX + 10, lampY - 12);
+      ctx.lineTo(lampX + 28, lampY + 12);
+      ctx.lineTo(lampX - 28, lampY + 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Faint warm indoor bokeh / fairy lights on left pane
+      const fairy = [
+        [0.14, 0.22, 12], [0.19, 0.30, 8], [0.11, 0.38, 10], [0.24, 0.25, 7]
+      ];
+      for (const [fx, fy, fr] of fairy) {
+        const fg = ctx.createRadialGradient(W * fx, H * fy, 0, W * fx, H * fy, fr * 2.2);
+        fg.addColorStop(0, `rgba(255, 206, 156, ${(ra * 0.22).toFixed(3)})`);
+        fg.addColorStop(1, 'rgba(255, 206, 156, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(W * fx, H * fy, fr * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft warm indoor ambient veil across lower pane
+      const veil = ctx.createLinearGradient(0, sillY * 0.55, 0, sillY);
+      veil.addColorStop(0, 'rgba(255, 205, 145, 0)');
+      veil.addColorStop(1, `rgba(255, 198, 138, ${(ra * 0.10).toFixed(3)})`);
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, sillY * 0.55, W, sillY * 0.45);
+      ctx.restore();
+    }
+
+    // Subtle glass sheen diagonal
+    ctx.save();
+    const sheen = ctx.createLinearGradient(W * 0.15, 0, W * 0.65, sillY);
+    sheen.addColorStop(0.0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.45, 'rgba(220,210,245,0.03)');
+    sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, W, sillY);
+    ctx.restore();
+
+    // Raindrops clinging to windowpane
+    if (rainMode) {
+      ctx.save();
+      for (const d of glassDrops) {
+        const dy = ((d.y + t * d.vy) % 0.88) * H;
+        const dx = d.x * W + Math.sin(t * 1.4 + d.wobble) * 1.8;
+        ctx.fillStyle = 'rgba(218, 224, 248, 0.28)';
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(dx - d.r * 0.28, dy - d.r * 0.28, d.r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawWindowFrameAndSill(opt, sillY) {
+    const frameW = Math.max(18, Math.round(W * 0.018));
+    const mullionW = Math.max(10, Math.round(W * 0.008));
+    const leftM = W * 0.33;
+    const rightM = W * 0.67;
+
+    // Warm indoor rim-tint on wood frame
+    const frameDark = [14, 15, 24];
+    const frameWarm = lerpColor([28, 22, 26], [42, 31, 30], opt.glassReflect);
+
+    // Outer frame borders (top, left, right)
+    ctx.fillStyle = rgb(frameDark);
+    ctx.fillRect(0, 0, W, frameW);
+    ctx.fillRect(0, 0, frameW, sillY);
+    ctx.fillRect(W - frameW, 0, frameW, sillY);
+
+    // Vertical mullions dividing panoramic window into 3 panes
+    ctx.fillStyle = rgb(frameDark);
+    ctx.fillRect(leftM - mullionW / 2, frameW, mullionW, sillY - frameW);
+    ctx.fillRect(rightM - mullionW / 2, frameW, mullionW, sillY - frameW);
+
+    // Soft indoor warm edge highlight along mullions
+    ctx.fillStyle = rgb(frameWarm, 0.7);
+    ctx.fillRect(leftM + mullionW / 2 - 2, frameW, 2, sillY - frameW);
+    ctx.fillRect(rightM - mullionW / 2, frameW, 2, sillY - frameW);
+
+    // Wooden windowsill at bottom
+    const sillGrad = ctx.createLinearGradient(0, sillY, 0, H);
+    sillGrad.addColorStop(0.0, rgb(lerpColor([36, 30, 38], [56, 40, 38], opt.glassReflect)));
+    sillGrad.addColorStop(0.18, rgb([22, 19, 27]));
+    sillGrad.addColorStop(1.0, '#090a12');
+    ctx.fillStyle = sillGrad;
+    ctx.fillRect(0, sillY, W, H - sillY);
+
+    // Subtle twilight/warm rim line on sill top edge
+    const rimCol = lerpColor(opt.beltCol, [245, 199, 126], 0.45);
+    ctx.fillStyle = rgb(rimCol, 0.32);
+    ctx.fillRect(frameW, sillY, W - frameW * 2, 2);
+
+    // Cozy details on the windowsill: steaming mug on right, star glass charm & notebook on left
+    const mugX = W * 0.80;
+    const mugY = sillY + 6;
+    drawMugAndSteam(mugX, mugY, opt);
+    drawStarCharm(W * 0.21, sillY + 4, opt);
+  }
+
+  function drawMugAndSteam(mx, my, opt) {
+    ctx.save();
+    // Mug shadow on sill
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(mx + 4, my + 2, 24, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Handle
+    ctx.strokeStyle = '#2b2436';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(mx + 18, my - 18, 10, -Math.PI * 0.48, Math.PI * 0.48);
+    ctx.stroke();
+
+    // Mug body
+    const mg = ctx.createLinearGradient(mx - 18, my - 38, mx + 18, my);
+    mg.addColorStop(0, '#3a324a');
+    mg.addColorStop(1, '#1e1928');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.roundRect(mx - 18, my - 38, 36, 40, [4, 4, 9, 9]);
+    ctx.fill();
+
+    // Warm rim highlight from indoor lamp & dusk
+    ctx.strokeStyle = `rgba(245, 199, 126, ${(0.22 + 0.35 * opt.glassReflect).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(mx, my - 37.5, 16.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Little sleeping cat icon on mug
+    ctx.fillStyle = 'rgba(224, 184, 220, 0.48)';
+    ctx.beginPath();
+    ctx.arc(mx, my - 18, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(mx - 4, my - 21); ctx.lineTo(mx - 5, my - 26); ctx.lineTo(mx - 1, my - 22);
+    ctx.moveTo(mx + 4, my - 21); ctx.lineTo(mx + 5, my - 26); ctx.lineTo(mx + 1, my - 22);
+    ctx.fill();
+
+    // Slow curling silky steam wisps (soft radial gradients, no discrete circles)
+    for (const p of steamPuffs) {
+      const life = (p.phase + t * 0.14) % 1;
+      const sx = mx + Math.sin(life * 5.2 + t * 1.3) * 6.5 + p.drift * life;
+      const sy = my - 40 - life * 56;
+      const rad = 5.5 + life * 11;
+      const alpha = Math.sin(life * Math.PI) * (0.14 + 0.10 * opt.glassReflect);
+      const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+      sg.addColorStop(0, `rgba(242, 232, 250, ${alpha.toFixed(3)})`);
+      sg.addColorStop(1, 'rgba(242, 232, 250, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawStarCharm(cx, cy, opt) {
+    // A tiny four-pointed cross star paperweight/charm (Xumu's motif!)
+    ctx.save();
+    ctx.translate(cx, cy - 16);
+    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
+    glow.addColorStop(0, `rgba(224, 184, 220, ${(0.28 + 0.25 * opt.glassReflect).toFixed(2)})`);
+    glow.addColorStop(1, 'rgba(224, 184, 220, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d6c6ee';
+    ctx.beginPath();
+    const outer = 12, inner = 3;
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? outer : inner;
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Controls
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '暂停流逝' : '继续流逝';
+    playBtn.classList.toggle('active', playing);
+  });
+  rainBtn.addEventListener('click', () => {
+    rainMode = !rainMode;
+    rainBtn.textContent = rainMode ? '微雨窗夜' : '晴暮';
+    rainBtn.classList.toggle('active', rainMode);
+  });
+  hudBtn.addEventListener('click', () => {
+    hudHidden = !hudHidden;
+    syncHudVisibility();
+  });
+  if (hudRestoreBtn) {
+    hudRestoreBtn.addEventListener('click', () => {
+      hudHidden = false;
+      syncHudVisibility();
+    });
+  }
+  elevSlider.addEventListener('input', () => {
+    solarElev = parseFloat(elevSlider.value);
+    playing = false;
+    playBtn.textContent = '继续流逝';
+    playBtn.classList.remove('active');
+  });
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    t += dt;
+
+    if (playing) {
+      solarElev += direction * dt * 0.24;
+      if (solarElev <= -8.4) { solarElev = -8.4; direction = 1; }
+      if (solarElev >= 0.6)  { solarElev = 0.6;  direction = -1; }
+      elevSlider.value = solarElev.toFixed(2);
+    }
+
+    const horizonY = Math.round(H * 0.56);
+    const sillY = Math.round(H * 0.87);
+    const opt = getOptics(solarElev);
+
+    ctx.clearRect(0, 0, W, H);
+    paintSkyAndHills(ctx, opt, horizonY, false);
+    drawLake(opt, horizonY, sillY);
+    drawWindowGlassAndRain(opt, sillY);
+    drawWindowFrameAndSill(opt, sillY);
+    updateHUD(opt);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

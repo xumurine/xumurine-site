@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="twilight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九九消寒图 · 素梅点胭脂草稿 · xumurine</title>
+  <meta name="description" content="2026 冬至起笔的九九消寒图交互草稿：素梅八十一瓣，上阴下晴、左风右雨、雪当中。" />
+  <link rel="icon" type="image/png" href="/avatar.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/xiaohan/xiaohan.css" />
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-glow sky-glow-top"></div>
+    <div class="sky-glow sky-glow-horizon"></div>
+    <div class="star-field" id="starField"></div>
+  </div>
+
+  <main class="shell xiaohan-shell">
+    <header class="topbar">
+      <div class="nav-pills">
+        <a class="nav-pill" href="/">← 回到工作台</a>
+        <a class="nav-pill" href="/canvases/venus-belt-window.html?rain=1&elev=-4.2">微雨窗夜</a>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换暮色或晨光主题">
+        <span class="theme-dot" id="themeDot"></span>
+        <span id="themeLabel">暮色窗台</span>
+      </button>
+    </header>
+
+    <section class="card xh-hero">
+      <div class="xh-hero-copy">
+        <div class="xh-title-row">
+          <h1>九九消寒图</h1>
+          <span class="handle-pill" id="draftBadge">交互草稿 · 12-22 冬至起笔</span>
+        </div>
+        <p class="xh-sub" id="solsticeStatus">
+          2026 年冬至为 12 月 22 日 04:50（北京时间），自冬至日入「一九」起数，共九九八十一天至 2027 年 3 月 12 日「出九」。素梅九枝、每枝九瓣，日染硃磦一瓣、圈记当日阴晴风雪。
+        </p>
+      </div>
+
+      <div class="xh-progress-card">
+        <div class="xh-progress-top">
+          <span class="xh-progress-label" id="progressTitle">已染素梅</span>
+          <strong class="xh-progress-count" id="paintedCount">0 / 81 瓣</strong>
+        </div>
+        <div class="xh-progress-bar" aria-hidden="true">
+          <div class="xh-progress-fill" id="progressFill"></div>
+        </div>
+        <div class="xh-progress-actions">
+          <button class="mini-btn" id="previewAllBtn" type="button">试看全开杏花</button>
+          <button class="mini-btn" id="resetDraftBtn" type="button">重置草稿</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="xh-banner card" id="apricotBanner" hidden>
+      <span class="xh-banner-verse">「梅花点遍无余白，看到今朝是杏株。」</span>
+      <span class="xh-banner-note">八十一瓣尽染硃磦，九九出九暖回啦 🌸（当前为试看状态或满瓣留念）</span>
+    </section>
+
+    <section class="xh-workspace">
+      <article class="card xh-branch-card">
+        <div class="panel-head">
+          <h2>
+            <svg class="four-star small" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
+            </svg>
+            瓶梅八十一瓣（点击花瓣直接点染）
+          </h2>
+          <span class="moon-chip" id="selectedDayChip">一九 · 第 1 天</span>
+        </div>
+
+        <div class="plum-stage">
+          <svg id="plumSvg" class="plum-svg" viewBox="0 0 880 460" role="img" aria-label="九九消寒图八十一瓣素梅枝"></svg>
+        </div>
+
+        <div class="plum-legend">
+          <span class="legend-item"><i class="swatch raw"></i>素瓣待染</span>
+          <span class="legend-item"><i class="swatch dyed"></i>已染硃磦</span>
+          <span class="legend-item"><i class="swatch active"></i>当前选中</span>
+          <span class="legend-hint">提示：草稿数据先存在当前浏览器本地，冬至前可随时试笔。</span>
+        </div>
+      </article>
+
+      <aside class="card xh-inspector">
+        <div class="panel-head">
+          <h2>
+            <svg class="four-star small" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
+            </svg>
+            当日批注与天气圈
+          </h2>
+          <span class="xh-date-pill" id="inspectorDate">2026-12-22</span>
+        </div>
+
+        <div class="xh-day-summary">
+          <div>
+            <strong id="inspectorNine">一九 · 第 1 天</strong>
+            <p class="xh-day-sub" id="inspectorSub">第 1 / 81 天 · 2026 年冬至</p>
+          </div>
+          <button class="action-btn primary xh-dye-btn" id="toggleDyeBtn" type="button">染上硃磦 ✦</button>
+        </div>
+
+        <div class="weather-block">
+          <div class="weather-circle-wrap">
+            <svg id="weatherDialSvg" class="weather-dial" viewBox="0 0 140 140" role="group" aria-label="上阴下晴左风右雨雪当中天气圆圈"></svg>
+          </div>
+          <div class="weather-controls">
+            <p class="weather-rhyme">《燕京岁时记》：上阴下晴，左风右雨，雪当中</p>
+            <div class="weather-chips" id="weatherChips">
+              <button class="w-chip" data-weather="cloudy" type="button">上 · 阴</button>
+              <button class="w-chip" data-weather="sunny" type="button">下 · 晴</button>
+              <button class="w-chip" data-weather="windy" type="button">左 · 风</button>
+              <button class="w-chip" data-weather="rainy" type="button">右 · 雨</button>
+              <button class="w-chip" data-weather="snowy" type="button">中 · 雪</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-editor">
+          <label for="dayNoteInput">白色小字批注（可留一句当日碎碎念）</label>
+          <input id="dayNoteInput" type="text" maxlength="60" placeholder="比如：云开见日、风吹耳尖凉、一起喝气泡水…" />
+          <div class="quick-notes" id="quickNotes">
+            <button class="q-chip" type="button">云开见日</button>
+            <button class="q-chip" type="button">风吹耳尖凉</button>
+            <button class="q-chip" type="button">窝着犯懒</button>
+            <button class="q-chip" type="button">雪花飘窗</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card xh-matrix-card">
+      <div class="panel-head">
+        <h2>
+          <svg class="four-star small" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" />
+          </svg>
+          九九八十一圈 · 阴晴风雪总览
+        </h2>
+        <span class="moon-chip">点击任意圆圈切换查看（不改动染色）</span>
+      </div>
+      <div class="xh-matrix" id="weatherMatrix"></div>
+    </section>
+
+    <section class="card xh-lore">
+      <h3>考据小记</h3>
+      <ul>
+        <li>素梅点瓣最早见于元 · 杨允孚《滦京杂咏》：「试数窗间九九图，余寒消尽暖回初。梅花点遍无余白，看到今朝是杏株。」明弘治元年（1488）刻石即作瓶梅 9 组、每组 9 瓣共 81 瓣。</li>
+        <li>清 · 富察敦崇《燕京岁时记》记九格八十一圈：「上阴下晴，左风右雨，雪当中」，把数九变成一页极简的冬日天气手账。</li>
+        <li>故宫博物院修复《九九消寒图》实测其红颜料并非朱砂，而是偏橘红的<strong>硃磦</strong>，内廷填画后还会在笔画间以白色细笔写下当日阴晴风雨；等到 12 月 22 日冬至正式起笔前，我们还可以把它接到桌台 JSON 里一起每日点亮。</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span>一瓣一瓣等春天，先在纸上把冬夜圈得暖呼呼的。</span>
+      <span class="footer-sub">xumurine · 九九消寒图交互草稿</span>
+    </footer>
+  </main>
+
+  <script src="/xiaohan/xiaohan.js"></script>
+</body>
+</html>
